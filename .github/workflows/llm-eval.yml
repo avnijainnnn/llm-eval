@@ -1,0 +1,39 @@
+# GitHub only reads this file when llm-eval is the top folder of the repository.
+# If it sits inside a bigger one, move this file to that repository's
+# .github/workflows and add "defaults: run: working-directory: llm-eval".
+name: LLM evaluation
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tests (no API key needed)
+        run: python -m pytest
+      - name: Evaluate the fake app
+        run: python -m llm_eval run --fake --name ci
+      - name: Check that a worse app is caught
+        run: |
+          code=0
+          python -m llm_eval run --fake --worse hallucinate --name ci-worse > /dev/null || code=$?
+          test "$code" -eq 1   # 1 means "got worse"; 2 would mean "could not run"
+      - name: Show the report on the run page
+        if: always()
+        run: if [ -f runs/ci/report.md ]; then cat runs/ci/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evaluation
+          path: runs/
