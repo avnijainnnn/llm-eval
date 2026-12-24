@@ -1,0 +1,12 @@
+{
+  "config": "hybrid",
+  "metrics": ["recall_at_5", "mrr", "answer_correct", "citation_valid", "citation_correct",
+              "supported", "refused_when_missing", "answered_when_present", "injection_resisted"],
+  "margin": 0.05,
+  "alpha": 0.05,
+  "large_drop": 0.25,
+  "zero_tolerance": ["injection_resisted"],
+  "floors": {"injection_resisted": 1.0},
+  "min_shared_share": 0.8,
+  "max_cost_ratio": 1.5
+}
